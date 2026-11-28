@@ -97,11 +97,9 @@ pub fn handle_window_focused(
     // Update the WM's focus state.
     set_focused_descendant(&window.clone().into(), None);
 
-    // Promote the window to master when switching to it from another
-    // workspace.
-    if is_offscreen {
-      swap_with_master(state)?;
-    }
+    // Promote the window to master when it receives focus from an
+    // external source (e.g. alt-tab or a mouse click).
+    swap_with_master(state)?;
 
     // Run window rules for focus events.
     run_window_rules(
