@@ -5,6 +5,11 @@ on:
   push:
     branches:
       - dwm-master-stack
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
 
 jobs:
   build-windows:
@@ -39,3 +44,17 @@ jobs:
           if-no-files-found: error
           name: glazewm-master-stack
           path: dist
+
+      - name: Package release asset
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: >-
+          Compress-Archive -Path dist/glazewm.exe, dist/glazewm-cli.exe
+          -DestinationPath dist/glazewm-master-stack.zip -Force
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/glazewm-master-stack.zip
+          generate_release_notes: true
