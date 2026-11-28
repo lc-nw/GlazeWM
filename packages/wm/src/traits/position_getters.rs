@@ -107,7 +107,7 @@ macro_rules! impl_position_getters_as_resizable {
         // stacked vertically on the right.
         if let Some(workspace) = parent.as_workspace() {
           if workspace.is_master_stack() {
-            return crate::traits::master_stack_rect(
+            return $crate::traits::master_stack_rect(
               self,
               &parent,
               parent_rect,
