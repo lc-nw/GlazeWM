@@ -381,7 +381,7 @@ pub enum WindowRuleEvent {
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum WorkspaceLayout {
-  /// Default GlazeWM tiling behavior.
+  /// Default `GlazeWM` tiling behavior.
   #[default]
   Tiling,
 
