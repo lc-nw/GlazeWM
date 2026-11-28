@@ -10,7 +10,7 @@ use crate::{
   },
   models::{
     Container, Monitor, NativeWindowProperties, NonTilingWindow,
-    TilingWindow, WindowContainer,
+    TilingWindow, WindowContainer, Workspace,
   },
   traits::{CommonGetters, PositionGetters, WindowGetters},
   user_config::UserConfig,
@@ -173,7 +173,9 @@ fn create_window(
   // provided), otherwise, add as a sibling of the focused container.
   let (target_parent, target_index) = match target_parent {
     Some(parent) => (parent, 0),
-    None => insertion_target(&window_state, state)?,
+    None => {
+      insertion_target(&window_state, &nearest_workspace, state)?
+    }
   };
 
   let target_workspace =
@@ -311,6 +313,8 @@ fn window_state_to_create(
 /// Gets where to insert a new window in the container tree.
 ///
 /// Rules:
+/// - For master-stack workspaces: Tiling windows are inserted at the first
+///   index so that the new window becomes the master window.
 /// - For non-tiling windows: Always append to the workspace.
 /// - For tiling windows:
 ///   1. Try to insert after the focused tiling window if one exists.
@@ -321,8 +325,17 @@ fn window_state_to_create(
 /// Returns tuple of (parent container, insertion index).
 fn insertion_target(
   window_state: &WindowState,
+  target_workspace: &Workspace,
   state: &WmState,
 ) -> anyhow::Result<(Container, usize)> {
+  if *window_state == WindowState::Tiling
+    && target_workspace.is_master_stack()
+  {
+    // The new window becomes the master window. The previous master is
+    // shifted to the top of the stack.
+    return Ok((target_workspace.clone().into(), 0));
+  }
+
   let focused_container =
     state.focused_container().context("No focused container.")?;
 

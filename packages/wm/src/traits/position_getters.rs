@@ -1,9 +1,77 @@
 use ambassador::delegatable_trait;
 use wm_platform::Rect;
 
+use super::{CommonGetters, TilingSizeGetters};
+use crate::models::{DirectionContainer, Workspace};
+
 #[delegatable_trait]
 pub trait PositionGetters {
   fn to_rect(&self) -> anyhow::Result<Rect>;
+}
+
+/// Calculates the rect for a tiling container that is a direct child of a
+/// master-stack workspace.
+///
+/// The first tiling child is the master window and takes up the full
+/// height on the left. The remaining children are placed in a vertical
+/// stack on the right. A workspace with a single tiling window is filled
+/// entirely by that window.
+#[allow(
+  clippy::cast_precision_loss,
+  clippy::cast_possible_truncation,
+  clippy::cast_possible_wrap,
+  clippy::cast_sign_loss
+)]
+pub fn master_stack_rect(
+  container: &impl TilingSizeGetters,
+  parent: &DirectionContainer,
+  parent_rect: Rect,
+  workspace: &Workspace,
+) -> anyhow::Result<Rect> {
+  let tiling_children = parent.tiling_children().collect::<Vec<_>>();
+
+  let tiling_index = tiling_children
+    .iter()
+    .position(|child| child.id() == container.id())
+    .unwrap_or(0);
+
+  // A single tiling window takes up the full workspace.
+  if tiling_children.len() == 1 {
+    return Ok(parent_rect);
+  }
+
+  let ratio = workspace.config().master_ratio.clamp(0.05, 0.95);
+  let master_width = (parent_rect.width() as f32 * ratio).round() as i32;
+
+  if tiling_index == 0 {
+    return Ok(Rect::from_xy(
+      parent_rect.x(),
+      parent_rect.y(),
+      master_width,
+      parent_rect.height(),
+    ));
+  }
+
+  let (horizontal_gap, vertical_gap) = container.inner_gaps()?;
+  let stack_count = tiling_children.len() - 1;
+  let stack_index = tiling_index - 1;
+
+  let stack_count_i32 = stack_count as i32;
+  let available_height =
+    parent_rect.height() - vertical_gap * (stack_count_i32 - 1);
+  let slot_height = available_height / stack_count_i32;
+
+  let x = parent_rect.x() + master_width + horizontal_gap;
+  let width = parent_rect.width() - master_width - horizontal_gap;
+  let y = parent_rect.y()
+    + (slot_height + vertical_gap) * (stack_index as i32);
+  let height = if stack_index + 1 == stack_count {
+    parent_rect.y() + parent_rect.height() - y
+  } else {
+    slot_height
+  };
+
+  Ok(Rect::from_xy(x, y, width, height))
 }
 
 /// Implements the `PositionGetters` trait for tiling containers that can
@@ -22,6 +90,20 @@ macro_rules! impl_position_getters_as_resizable {
           .context("Parent does not have a tiling direction.")?;
 
         let parent_rect = parent.to_rect()?;
+
+        // dwm-style master-stack layout: the first tiling child is the
+        // master window on the left, and the remaining children are
+        // stacked vertically on the right.
+        if let Some(workspace) = parent.as_workspace() {
+          if workspace.is_master_stack() {
+            return crate::traits::master_stack_rect(
+              self,
+              &parent,
+              parent_rect,
+              workspace,
+            );
+          }
+        }
 
         let (horizontal_gap, vertical_gap) = self.inner_gaps()?;
         let inner_gap = match parent.tiling_direction() {

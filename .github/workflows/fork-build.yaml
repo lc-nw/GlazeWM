@@ -1,0 +1,41 @@
+name: Fork Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - dwm-master-stack
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@21dc36fb71dd22e3317045c0c31a3f4249868b17
+        with:
+          targets: x86_64-pc-windows-msvc
+          toolchain: nightly
+
+      - uses: swatinem/rust-cache@f0deed1e0edfc6a9be95417288c0e1099b1eeec3
+        with:
+          shared-key: x86_64-pc-windows-msvc-${{ hashFiles('Cargo.lock') }}
+
+      - name: Build
+        shell: bash
+        run: >-
+          cargo build --locked --release
+          --target x86_64-pc-windows-msvc --workspace
+
+      - name: Stage artifacts
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp target/x86_64-pc-windows-msvc/release/glazewm.exe dist/
+          cp target/x86_64-pc-windows-msvc/release/glazewm-cli.exe dist/ || true
+
+      - uses: actions/upload-artifact@v6
+        with:
+          if-no-files-found: error
+          name: glazewm-master-stack
+          path: dist

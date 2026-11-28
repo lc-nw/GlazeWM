@@ -1,6 +1,8 @@
 use anyhow::Context;
 use tracing::info;
-use wm_common::{TilingDirection, WmEvent, WorkspaceConfig};
+use wm_common::{
+  TilingDirection, WmEvent, WorkspaceConfig, WorkspaceLayout,
+};
 
 use super::sort_workspaces;
 use crate::{
@@ -51,7 +53,13 @@ pub fn activate_workspace(
 
   let monitor_rect = target_monitor.to_rect()?;
 
-  let tiling_direction = if monitor_rect.height() > monitor_rect.width() {
+  let tiling_direction = if workspace_config.layout
+    == WorkspaceLayout::MasterStack
+  {
+    // Master-stack workspaces need a horizontal tiling direction so that
+    // `focus --direction left|right` traverses the workspace children.
+    TilingDirection::Horizontal
+  } else if monitor_rect.height() > monitor_rect.width() {
     TilingDirection::Vertical
   } else {
     TilingDirection::Horizontal

@@ -18,7 +18,7 @@ use crate::{
   commands::{
     container::{
       focus_container_by_id, focus_in_direction, set_tiling_direction,
-      toggle_tiling_direction,
+      swap_with_master, toggle_tiling_direction,
     },
     general::{
       cycle_focus, disable_binding_mode, enable_binding_mode,
@@ -641,6 +641,7 @@ impl WindowManager {
           _ => Ok(()),
         }
       }
+      InvokeCommand::SwapWithMaster => swap_with_master(state),
       InvokeCommand::ToggleFloating {
         centered,
         shown_on_top,

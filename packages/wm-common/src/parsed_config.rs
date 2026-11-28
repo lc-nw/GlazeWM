@@ -372,6 +372,19 @@ pub enum WindowRuleEvent {
   TitleChange,
 }
 
+/// Tiling layout used by a workspace.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum WorkspaceLayout {
+  /// Default GlazeWM tiling behavior.
+  #[default]
+  Tiling,
+
+  /// dwm-style master-stack layout. The first tiling container is the
+  /// master window; the remaining containers are stacked on the right.
+  MasterStack,
+}
+
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(rename_all(serialize = "camelCase"))]
 pub struct WorkspaceConfig {
@@ -385,6 +398,17 @@ pub struct WorkspaceConfig {
 
   #[serde(default = "default_bool::<false>")]
   pub keep_alive: bool,
+
+  #[serde(default)]
+  pub layout: WorkspaceLayout,
+
+  #[serde(default = "default_master_ratio")]
+  pub master_ratio: f32,
+}
+
+/// Default width ratio of the master window in a master-stack workspace.
+const fn default_master_ratio() -> f32 {
+  0.7
 }
 
 /// Helper function for setting a default value for a boolean field.

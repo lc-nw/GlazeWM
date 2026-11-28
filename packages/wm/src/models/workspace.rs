@@ -8,6 +8,7 @@ use anyhow::Context;
 use uuid::Uuid;
 use wm_common::{
   ContainerDto, GapsConfig, TilingDirection, WorkspaceConfig, WorkspaceDto,
+  WorkspaceLayout,
 };
 use wm_platform::{Rect, RectDelta};
 
@@ -61,6 +62,11 @@ impl Workspace {
   /// Update the underlying config for the workspace.
   pub fn set_config(&self, config: WorkspaceConfig) {
     self.0.borrow_mut().config = config;
+  }
+
+  /// Whether this workspace uses the dwm-style master-stack layout.
+  pub fn is_master_stack(&self) -> bool {
+    self.config().layout == WorkspaceLayout::MasterStack
   }
 
   /// Whether the workspace is currently displayed by the parent monitor.
