@@ -5,7 +5,8 @@ use wm_platform::NativeWindow;
 
 use crate::{
   commands::{
-    container::set_focused_descendant, window::run_window_rules,
+    container::{set_focused_descendant, swap_with_master},
+    window::run_window_rules,
     workspace::focus_workspace,
   },
   models::WorkspaceTarget,
@@ -81,7 +82,9 @@ pub fn handle_window_focused(
     // Handle focus events from windows on hidden workspaces. For example,
     // if Discord is forcefully shown by the OS when it's on a hidden
     // workspace, switch focus to Discord's workspace.
-    if window.display_state() == DisplayState::Hidden {
+    let is_offscreen = window.display_state() == DisplayState::Hidden;
+
+    if is_offscreen {
       info!("Focusing off-screen window: {window}");
 
       focus_workspace(
@@ -93,6 +96,12 @@ pub fn handle_window_focused(
 
     // Update the WM's focus state.
     set_focused_descendant(&window.clone().into(), None);
+
+    // Promote the window to master when switching to it from another
+    // workspace.
+    if is_offscreen {
+      swap_with_master(state)?;
+    }
 
     // Run window rules for focus events.
     run_window_rules(
