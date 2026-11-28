@@ -56,6 +56,16 @@ pub fn handle_window_focused(
   //  3. A window that received manual focus.
   state.pending_sync.queue_focused_effect_update();
 
+  // Redraw the previously focused and newly focused windows so that
+  // focus-dependent layout (e.g. the master-stack margin) is updated.
+  if let Some(window) = &found_window {
+    if let Some(prev_window) = state.prev_effects_window.clone() {
+      state.pending_sync.queue_container_to_redraw(prev_window);
+    }
+
+    state.pending_sync.queue_container_to_redraw(window.clone());
+  }
+
   if let Some(window) = found_window {
     let workspace = window.workspace().context("No workspace")?;
 
