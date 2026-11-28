@@ -49,6 +49,10 @@ pub struct GapsConfig {
   /// Gap between window and the screen edge if there is only one window
   /// in the workspace
   pub single_window_outer_gap: Option<RectDelta>,
+
+  /// Extra margin around the focused window in master-stack workspaces.
+  /// Only applies to non-master windows.
+  pub focused_window_margin: LengthValue,
 }
 
 impl Default for GapsConfig {
@@ -63,6 +67,7 @@ impl Default for GapsConfig {
         LengthValue::from_px(0),
       ),
       single_window_outer_gap: None,
+      focused_window_margin: LengthValue::from_px(0),
     }
   }
 }

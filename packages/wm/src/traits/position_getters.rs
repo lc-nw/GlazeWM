@@ -61,15 +61,26 @@ pub fn master_stack_rect(
     parent_rect.height() - vertical_gap * (stack_count_i32 - 1);
   let slot_height = available_height / stack_count_i32;
 
-  let x = parent_rect.x() + master_width + horizontal_gap;
-  let width = parent_rect.width() - master_width - horizontal_gap;
-  let y = parent_rect.y()
+  let mut x = parent_rect.x() + master_width + horizontal_gap;
+  let mut width = parent_rect.width() - master_width - horizontal_gap;
+  let mut y = parent_rect.y()
     + (slot_height + vertical_gap) * (stack_index as i32);
-  let height = if stack_index + 1 == stack_count {
+  let mut height = if stack_index + 1 == stack_count {
     parent_rect.y() + parent_rect.height() - y
   } else {
     slot_height
   };
+
+  // A focused non-master window gets an extra margin so that the focused
+  // window can be identified at a glance.
+  if container.has_focus(None) {
+    let (margin_x, margin_y) = container.focused_window_margin()?;
+
+    x += margin_x;
+    y += margin_y;
+    width = (width - margin_x * 2).max(1);
+    height = (height - margin_y * 2).max(1);
+  }
 
   Ok(Rect::from_xy(x, y, width, height))
 }

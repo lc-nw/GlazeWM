@@ -41,6 +41,28 @@ pub trait TilingSizeGetters: CommonGetters {
     ))
   }
 
+  /// Gets the extra margin around a focused window in pixels.
+  fn focused_window_margin(&self) -> anyhow::Result<(i32, i32)> {
+    let monitor = self.monitor().context("No monitor.")?;
+    let monitor_rect = monitor.native_properties().bounds;
+    let gaps_config = self.gaps_config();
+
+    let scale_factor = if gaps_config.scale_with_dpi {
+      monitor.native_properties().scale_factor
+    } else {
+      1.
+    };
+
+    Ok((
+      gaps_config
+        .focused_window_margin
+        .to_px(monitor_rect.width(), Some(scale_factor)),
+      gaps_config
+        .focused_window_margin
+        .to_px(monitor_rect.height(), Some(scale_factor)),
+    ))
+  }
+
   /// Gets the container to resize when resizing a tiling window.
   fn container_to_resize(
     &self,
