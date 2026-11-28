@@ -159,16 +159,45 @@ Copy-Item $newExe $exePath -Force
 Copy-Item $newCli $cliPath -Force
 Set-Content -Path $versionFile -Value $tag
 
-# Restart through Explorer so the WM keeps running at normal integrity.
 Write-Host 'Starting GlazeWM...'
-Start-Process -FilePath 'explorer.exe' -ArgumentList ('"{0}"' -f $exePath)
-Start-Sleep -Seconds 3
 
-$started = Get-Process glazewm -ErrorAction SilentlyContinue |
-  Where-Object { $_.Path -eq $exePath }
+# Start via WMI so the process gets a normal user token. Fall back to
+# Start-Process if WMI fails.
+$createResult = Invoke-CimMethod `
+  -ClassName Win32_Process `
+  -MethodName Create `
+  -Arguments @{ CommandLine = ('"{0}"' -f $exePath) }
 
-if ($started) {
+if ($createResult.ReturnValue -ne 0) {
+  Start-Process -FilePath $exePath
+}
+
+# The WM only answers IPC once it has finished starting up. A startup
+# failure (for example when the session is locked or disconnected) shows
+# an error dialog and never opens the IPC server.
+$ready = $false
+
+for ($i = 0; $i -lt 30; $i++) {
+  Start-Sleep -Milliseconds 500
+
+  $running = Get-Process glazewm -ErrorAction SilentlyContinue |
+    Where-Object { $_.Path -eq $exePath }
+
+  if (-not $running) {
+    continue
+  }
+
+  & $cliPath query focused 2>$null | Out-Null
+
+  if ($LASTEXITCODE -eq 0) {
+    $ready = $true
+    break
+  }
+}
+
+if ($ready) {
   Write-Host "Updated to $tag."
 } else {
-  Write-Warning 'Update installed, but GlazeWM did not start. Start it manually.'
+  Write-Warning 'Binaries were updated, but GlazeWM is not responding.'
+  Write-Warning 'If this session is locked or disconnected, log back in and start GlazeWM.'
 }
