@@ -1,8 +1,6 @@
 use wm_common::WmEvent;
 
-use crate::{
-  models::Container, traits::CommonGetters, wm_state::WmState,
-};
+use crate::{models::Container, traits::CommonGetters, wm_state::WmState};
 
 /// Swaps the focused tiling container with the master container in a
 /// master-stack workspace.

@@ -63,8 +63,8 @@ pub fn master_stack_rect(
 
   let mut x = parent_rect.x() + master_width + horizontal_gap;
   let mut width = parent_rect.width() - master_width - horizontal_gap;
-  let mut y = parent_rect.y()
-    + (slot_height + vertical_gap) * (stack_index as i32);
+  let mut y =
+    parent_rect.y() + (slot_height + vertical_gap) * (stack_index as i32);
   let mut height = if stack_index + 1 == stack_count {
     parent_rect.y() + parent_rect.height() - y
   } else {

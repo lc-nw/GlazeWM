@@ -7,8 +7,8 @@ use std::{
 use anyhow::Context;
 use uuid::Uuid;
 use wm_common::{
-  ContainerDto, GapsConfig, TilingDirection, WorkspaceConfig, WorkspaceDto,
-  WorkspaceLayout,
+  ContainerDto, GapsConfig, TilingDirection, WorkspaceConfig,
+  WorkspaceDto, WorkspaceLayout,
 };
 use wm_platform::{Rect, RectDelta};
 

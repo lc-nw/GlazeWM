@@ -173,9 +173,7 @@ fn create_window(
   // provided), otherwise, add as a sibling of the focused container.
   let (target_parent, target_index) = match target_parent {
     Some(parent) => (parent, 0),
-    None => {
-      insertion_target(&window_state, &nearest_workspace, state)?
-    }
+    None => insertion_target(&window_state, &nearest_workspace, state)?,
   };
 
   let target_workspace =

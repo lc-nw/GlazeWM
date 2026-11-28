@@ -53,17 +53,16 @@ pub fn activate_workspace(
 
   let monitor_rect = target_monitor.to_rect()?;
 
-  let tiling_direction = if workspace_config.layout
-    == WorkspaceLayout::MasterStack
-  {
-    // Master-stack workspaces need a horizontal tiling direction so that
-    // `focus --direction left|right` traverses the workspace children.
-    TilingDirection::Horizontal
-  } else if monitor_rect.height() > monitor_rect.width() {
-    TilingDirection::Vertical
-  } else {
-    TilingDirection::Horizontal
-  };
+  let tiling_direction =
+    if workspace_config.layout == WorkspaceLayout::MasterStack {
+      // Master-stack workspaces need a horizontal tiling direction so that
+      // `focus --direction left|right` traverses the workspace children.
+      TilingDirection::Horizontal
+    } else if monitor_rect.height() > monitor_rect.width() {
+      TilingDirection::Vertical
+    } else {
+      TilingDirection::Horizontal
+    };
 
   let workspace = Workspace::new(
     workspace_config.clone(),
