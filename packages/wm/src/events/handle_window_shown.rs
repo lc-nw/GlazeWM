@@ -15,11 +15,11 @@ use crate::{
 };
 
 pub fn handle_window_shown(
-  native_window: NativeWindow,
+  native_window: &NativeWindow,
   state: &mut WmState,
   config: &mut UserConfig,
 ) -> anyhow::Result<()> {
-  let found_window = state.window_from_native(&native_window);
+  let found_window = state.window_from_native(native_window);
 
   if let Some(window) = found_window {
     info!("Window shown: {window}");
@@ -39,7 +39,7 @@ pub fn handle_window_shown(
     // If the new window was placed on a different workspace (e.g. via a
     // window rule), switch to that workspace and promote the window to
     // master.
-    if let Some(window) = state.window_from_native(&native_window) {
+    if let Some(window) = state.window_from_native(native_window) {
       focus_new_window(&window, state, config)?;
     }
   }
